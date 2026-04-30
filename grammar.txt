@@ -1,0 +1,78 @@
+    program : statement_list
+
+    statement_list : statement (LINE_BREAK)*
+                   | statement (LINE_BREAK)* statement_list
+
+    statement : expr
+              | for_cycle_statement
+              | while_cycle_statement
+              | condition_statement
+              | break_statement
+              | continue_statement
+              | return_statement
+              | empty
+
+    empty :
+
+    break_statement : BREAK
+    continue_statement : CONTINUE
+    return_statement : RETURN expr
+
+    sequence : string | array | variable
+    var_list : empty 
+             | ID COMMA var_list 
+    arg_list : empty | expr COMMA arg_list
+
+    for_cycle_statement : FOR var IN sequence statement_list END FOR
+    while_cycle_statement : WHILE expr statement_list END WHILE
+
+    condition_statement : if_statement if_else_statement else_statement 
+
+    if_statement : IF expr THEN if_statement_list
+    if_else_statement : empty 
+                      | ELSE IF expr THEN if_else_statement_list if_else_statement
+    else_statement : END IF 
+                   | ELSE else_statement_list END IF
+
+    expr : assign_expr
+         | function
+
+    function : FUNCTION LPAREN var_list RPAREN func_statement_list END FUNCTION
+
+    assign_expr : or_component | or_component (ASSIGN | PLUSASSIGN | MINUSASSIGN | MULASSIGN | DIVASSIGN | REMASSIGN | POWERASSIGN) assign_expr;
+
+    or_component : and_component (OR and_component)*
+
+    and_component : not_component (AND not_component)*
+
+    not_component : NOT not_component
+                  | comparison
+
+    comparison : sum ((EQUAL | UNEQUAL | LESS | GREATER | LOE | GOE) sum)*
+
+    sum : term ((PLUS | MINUS) term)* 
+
+    term : factor ((MUL | DIV | REM) factor)*
+
+    factor : PLUS factor
+           | MINUS factor
+           | power
+
+    power : basic (POWER basic)*
+
+    basic : INTEGER
+          | string_or_array
+          | LPAREN expr RPAREN
+          | func_call
+          | variable
+
+    callable : variable
+             | function
+             | LPAREN callable RPAREN
+
+    func_call : callable LPAREN arg_list RPAREN (LPAREN arg_list RPAREN)*
+    string_or_array : string | array | variable LSQBRACKET expr COLON expr RSQBRACKET
+    variable : ID | ID LSQBRACKET expr RSQBRACKET
+    string : STRING | STRING LSQBRACKET expr COLON expr RSQBRACKET
+    basic_array : LSQBRACKET empty | expr (COMMA expr)* RSQBRACKET
+    array : basic_array | basic_array LSQBRACKET expr COLON expr RSQBRACKET

@@ -1,0 +1,1 @@
+add_library(itmoscript interpreter.cpp lexer.cpp parser.cpp executor.cpp)
